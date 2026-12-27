@@ -1,6 +1,9 @@
 'use strict';
 const app = document.querySelector('#app');
 const key = 'quemSou.v1';
+const historyKey = 'quemSou.history.v1';
+let results = [], lastGame;
+const finished = () => match.turn >= match.teams.length * match.cycles;
 const art = {animais:'🦁',comidas:'🍕',filmes:'🍿',esportes:'⚽',profissoes:'👨‍🚀',lugares:'🌎',objetos:'⏰',acoes:'🎭'};
 const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 const trophy = icon('M6 4h12v5a6 6 0 0 1-12 0z M6 6H2q0 6 5 6 M18 6h4q0 6-5 6 M12 15v5 M7 21h10');
@@ -50,21 +53,26 @@ async function init(){
     themes = await json('index');
     selected = themes[0].id;
     try {
+      const list=JSON.parse(localStorage.getItem(historyKey));
+      if(Array.isArray(list)) results=list;
+    } catch { storageWarning='Histórico local indisponível.'; }
+    try {
       const saved = JSON.parse(localStorage.getItem(key));
       if(saved?.teams?.length && themes.some(t=>t.id===saved.theme)){
         match = saved;
         selected = saved.theme; kids=!!saved.kids;
       }
-    } catch { storageWarning = 'Não foi possível recuperar o placar.'; }
+    } catch { storageWarning = 'Não foi possível recuperar a partida.'; }
     if(match?.review) review();
-    else if(match) scoreboard();
+    else if(match && finished()){completeGame(true);home();}
+    else if(match) nextTurn();
     else home();
   } catch { show('error','<p>Não foi possível abrir os temas. Confira sua conexão.</p>'+button('Tentar de novo','retry')); }
 }
 function home(){
   const visible=themes.filter(t=>!kids||kidsThemes.includes(t.id));
   if(!visible.some(t=>t.id===selected)) selected=visible[0].id;
-  show('home',`<header>${button(question+' Como jogar','help')}${button(trophy+' Placar','scores')}</header>
+  show('home',`<header>${button(question+' Como jogar','help')}${button(trophy+' Histórico','history')}</header>
     <h1 class="logo">Quem <b>Sou?</b></h1>
     <div class="modes" role="group" aria-label="Modo de jogo">
       <button data-do="teams" aria-pressed="${!quick}">Equipe</button>
@@ -86,7 +94,7 @@ function setup(){
     <div class="fields">${[1,2,3,4].map(i=>`<input aria-label="Equipe ${i}" maxlength="18" placeholder="Equipe ${i}" ${i>2?'hidden':''}>`).join('')}</div>
     <label class="row">Tempo por turno<select id="seconds">${options(durations,60,' s')}</select></label>
     <label class="row">Turnos por equipe<select id="cycles">${options([1,2,3,4,5,10],3)}</select></label>
-    <small>O placar fica apenas neste navegador.</small>
+    <small>O histórico fica só neste navegador.</small>
     ${button('Criar partida '+arrow,'create','primary')}</section>`);
   document.querySelector('#count').onchange = e => app.querySelectorAll('input').forEach((el,i)=>el.hidden=i>=Number(e.target.value));
 }
@@ -95,29 +103,52 @@ function create(){
   if(new Set(teams.map(t=>t.name.toLowerCase())).size!==teams.length) return alert('Escolha nomes diferentes para as equipes.');
   match = {teams,kids,seconds:+document.querySelector('#seconds').value,cycles:+document.querySelector('#cycles').value,turn:0,theme:selected,deck:[]};
   save();
-  scoreboard();
+  nextTurn();
 }
-function scoreboard(){
+function nextTurn(){
   quick=false;
-  if(match){selected=match.theme;kids=!!match.kids;}
-  if(!match) return show('scores',`<section class="center"><h2>Placar</h2><p>Ainda não há uma partida neste navegador.</p>${button('Escolher tema','home','primary')}</section>`);
-  const total = match.teams.length;
-  const finished = match.turn >= total*match.cycles;
-  const best = Math.max(...match.teams.map(t=>t.points));
-  const winners = match.teams.filter(t=>t.points===best);
-  const result = winners.length>1 ? 'Empate!' : escapeHTML(winners[0].name)+' venceu!';
-  show('scores',`<section class="stack">
-    <h2 class="accent">${finished?'🏆 '+result:'Placar'}</h2>
-    <p>${finished?'Fim da partida':'Rodada '+(1+Math.floor(match.turn/total))+' de '+match.cycles+' · '+match.seconds+' s por turno'}</p>
-    ${match.teams.map(t=>`<div class="score row"><span>${escapeHTML(t.name)}</span><b>${t.points}</b></div>`).join('')}
-    <small>${storageWarning||'Placar local · '+match.turn+' de '+total*match.cycles+' turnos'}</small>
-    ${finished?button('Jogar novamente','rematch','primary'):`
-      <h3>Vez de ${escapeHTML(team().name)}</h3>
-      ${button((art[selected]||'🎲')+' '+escapeHTML(title().name)+(kids?' · Kids':'')+' · Trocar tema','home','sub')}
-      <p>Coloque o celular na horizontal. Permita o uso dos sensores para jogar por inclinação.</p>
-      ${button('Preparar turno '+arrow,'prepare','primary')}`}
+  selected=match.theme;
+  kids=!!match.kids;
+  const total=match.teams.length;
+  show('between',`<section class="stack">
+    <p>Rodada ${1+Math.floor(match.turn/total)} de ${match.cycles} · ${match.seconds} s por turno</p>
+    <h2 class="accent">Vez de ${escapeHTML(team().name)}</h2>
+    ${button((art[selected]||'🎲')+' '+escapeHTML(title().name)+(kids?' · Kids':'')+' · Trocar tema','home','sub')}
+    <p>Coloque o celular na horizontal. Permita o uso dos sensores para jogar por inclinação.</p>
+    ${storageWarning?'<small>'+storageWarning+'</small>':''}
+    ${button('Preparar turno '+arrow,'prepare','primary')}
     ${button('Jogar no modo rápido','quick','sub')}
-    ${button(finished?'Nova partida':'Encerrar partida','reset','sub')}</section>`);
+    ${button('Encerrar partida','reset','sub')}</section>`);
+}
+function resultCard(entry){
+  const best=Math.max(...entry.teams.map(t=>t.points));
+  const tied=entry.teams.filter(t=>t.points===best).length>1;
+  const date=entry.date?new Date(entry.date).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Partida anterior';
+  return `<article class="result"><small>${date}</small>
+    ${entry.teams.map(t=>{
+      const status=t.points<best?'Derrota':tied?'Empate':'Vitória';
+      return `<div class="row"><strong>${escapeHTML(t.name)}</strong><span class="${t.points===best?'accent':''}">${status} · ${t.points} ${t.points===1?'pt':'pts'}</span></div>`;
+    }).join('')}</article>`;
+}
+function completeGame(legacy=false){
+  const entry={date:legacy?null:Date.now(),teams:match.teams.map(({name,points})=>({name,points}))};
+  results.unshift(entry);
+  try { localStorage.setItem(historyKey,JSON.stringify(results)); }
+  catch { storageWarning='O resultado só ficará disponível nesta aba.'; }
+  lastGame=match;
+  match=null;
+  save();
+  if(!legacy) show('done',`<section class="stack"><h2>Fim da partida</h2>
+    ${resultCard(entry)}<small>${storageWarning||'Resultado salvo neste navegador.'}</small>
+    ${button('Jogar novamente','rematch','primary')}
+    ${button('Histórico','history','sub')}${button('Voltar ao início','home','sub')}</section>`);
+}
+function showHistory(){
+  show('history',`<section class="stack">
+    <div class="row">${button('‹ Início','home','sub')}<h2>Histórico</h2></div>
+    <small>${storageWarning||'Partidas de equipe concluídas neste navegador.'}</small>
+    ${results.length?results.map(resultCard).join('')+button('Limpar histórico','clearHistory','sub'):'<p>Nenhuma partida concluída.</p>'}
+    </section>`);
 }
 function fullscreen(){
   try { if(!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{}); } catch {}
@@ -141,7 +172,7 @@ async function prepare(){
     ready();
   } catch {
     exitFullscreen();
-    show('error','<section class="center"><p>Não foi possível carregar todas as cartas ou imagens. Verifique a conexão ou escolha outro tema.</p>'+button('Voltar',quick?'home':'scores')+'</section>');
+    show('error','<section class="center"><p>Não foi possível carregar todas as cartas ou imagens. Verifique a conexão ou escolha outro tema.</p>'+button('Voltar',quick?'home':'nextTurn')+'</section>');
   }
 }
 function ready(){
@@ -283,14 +314,20 @@ const actions={
   teams:()=>{quick=false;home();},
   quick:()=>{quick=true;home();},
   kids:()=>{kids=!kids;home();app.querySelector('.kids-switch').focus({preventScroll:true});},
-  home,setup,create,scores:scoreboard,prepare,start,pause,retry:init,
+  home,setup,create,nextTurn,history:showHistory,prepare,start,pause,retry:init,
   help:()=>document.querySelector('#help').showModal(),
-  continue:()=>{if(match.theme!==selected) match.deck=[]; match.theme=selected;match.kids=kids;save();scoreboard();},
+  continue:()=>{if(match.theme!==selected) match.deck=[]; match.theme=selected;match.kids=kids;save();nextTurn();},
   hit:()=>mark(true),pass:()=>mark(false),
-  cancel:()=>{if(!round.started||confirm('Descartar este turno?')){clean();if(quick) home();else scoreboard();}},
-  confirm:()=>{team().points+=match.review.filter(x=>x.hit).length;delete match.review;match.turn++;save();scoreboard();},
-  reset:()=>{if(confirm('Apagar o placar e voltar aos temas?')){match=null;save();home();}},
-  rematch:()=>{match.turn=0;match.teams.forEach(t=>t.points=0);save();scoreboard();}
+  cancel:()=>{if(!round.started||confirm('Descartar este turno?')){clean();if(quick) home();else nextTurn();}},
+  confirm:()=>{team().points+=match.review.filter(x=>x.hit).length;delete match.review;match.turn++;if(finished()) completeGame();else {save();nextTurn();}},
+  reset:()=>{if(confirm('Encerrar sem salvar esta partida no histórico?')){match=null;save();home();}},
+  clearHistory:()=>{
+    if(!confirm('Apagar todo o histórico deste navegador?')) return;
+    try {localStorage.removeItem(historyKey);}
+    catch {storageWarning='Não foi possível apagar o histórico no navegador.';}
+    results=[];showHistory();
+  },
+  rematch:()=>{match=lastGame;match.turn=0;match.teams.forEach(t=>t.points=0);save();nextTurn();}
 };
 app.addEventListener('click',e=>{
   const el=e.target.closest('button');

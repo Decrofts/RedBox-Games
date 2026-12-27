@@ -6,16 +6,16 @@ Jogo de adivinhação em português para 2 a 4 equipes no mesmo aparelho. O site
 
 ## Partida
 
-No modo Rápido, escolha o tempo e o tema para jogar sem pontuação. O placar de equipes salvo fica intacto. O Modo Kids funciona nas duas modalidades.
+No modo Rápido, escolha o tempo e o tema para jogar sem pontuação. As partidas rápidas não entram no histórico. O Modo Kids funciona nas duas modalidades.
 
 No modo Equipe, escolha o tema, os nomes das equipes, a duração e quantos turnos cada equipe vai jogar. Permita o sensor se o navegador solicitar. Com a rotação desbloqueada, segure o aparelho na horizontal, na testa e com a tela voltada para o grupo.
 
 - Com o celular na testa, incline a cabeça para a frente para acertar ou para trás para errar. Cada erro vale zero. Volte ao centro entre cartas.
 - Sem sensor, use os botões ou as setas ↓ e ↑.
 - Em Ações, use apenas gestos. Nos demais temas, dê dicas sem dizer a resposta.
-- Ao fim do turno, toque nas cartas para corrigir os resultados e confirme o placar.
+- Ao fim do turno, toque nas cartas para corrigir os resultados e confirme os pontos.
 
-A tela cheia depende do navegador. A página usa a área disponível se a solicitação for recusada. Girar para retrato ou trocar de aba pausa o turno. O navegador guarda a partida em localStorage, incluindo a revisão pendente. Recarregar no meio de um turno reinicia esse turno. Limpar os dados do site apaga o placar. Os nomes, os pontos e as leituras do sensor não são enviados ao servidor.
+A tela cheia depende do navegador. A página usa a área disponível se a solicitação for recusada. Girar para retrato ou trocar de aba pausa o turno. O navegador guarda a partida em localStorage, incluindo a revisão pendente. Recarregar no meio de um turno reinicia esse turno. O Histórico mostra a data, as equipes, os pontos e o resultado das partidas concluídas. Partidas interrompidas ficam de fora. Use Limpar histórico para apagar esses registros. Limpar os dados do site também remove a partida em andamento. Os nomes, os pontos e as leituras do sensor não são enviados ao servidor.
 
 ## Temas
 

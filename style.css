@@ -101,3 +101,8 @@ h3{font-size:21px}
   .grid:not(.kids-grid) .card{min-height:clamp(80px,11dvh,108px)}
   .grid:not(.kids-grid) .art{font-size:clamp(38px,5.8dvh,54px)}
 }
+.result{padding:16px 18px;background:var(--panel);border-radius:18px;text-align:left}
+.result .row{padding-top:10px;margin-top:10px;border-top:1px solid #ffffff24}
+.result strong,.stack h2{overflow-wrap:anywhere;min-width:0}
+.result span{white-space:nowrap;font-size:15px}
+
