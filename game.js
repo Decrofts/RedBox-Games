@@ -8,7 +8,8 @@ const question = icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4
 const arrow = icon('M4 12h16m-7-7 7 7-7 7');
 const escapeHTML = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let themes, selected, match, round, timer, screenName, storageWarning = '';
-let kids=false;
+let kids=false, quick=false, quickSeconds=60;
+const durations=[30,45,60,90,120];
 const kidsThemes=['animais','objetos'];
 async function loadPictures(words){
   const files=await json('imagens');
@@ -40,7 +41,7 @@ function save(){
   } catch { storageWarning = 'Armazenamento indisponível. Mantenha esta aba aberta.'; }
 }
 async function json(file){
-  const response = await fetch('./temas/'+file+'.json');
+  const response = await fetch('./temas/'+file+'.json?v=3');
   if(!response.ok) throw Error('Falha ao ler tema');
   return response.json();
 }
@@ -65,10 +66,16 @@ function home(){
   if(!visible.some(t=>t.id===selected)) selected=visible[0].id;
   show('home',`<header>${button(question+' Como jogar','help')}${button(trophy+' Placar','scores')}</header>
     <h1 class="logo">Quem <b>Sou?</b></h1>
+    <div class="modes" role="group" aria-label="Modo de jogo">
+      <button data-do="teams" aria-pressed="${!quick}">Equipe</button>
+      <button data-do="quick" aria-pressed="${quick}">Rápido</button>
+    </div>
     <button class="kids-switch" role="switch" aria-checked="${kids}" data-do="kids">Modo Kids <span></span></button>
+    ${quick?`<label class="duration">Tempo <select id="seconds">${options(durations,quickSeconds,' s')}</select></label><p class="hint">Sem equipes e sem pontuação</p>`:''}
     <h3>${kids?'Escolha um tema com imagens':'Escolha um tema'}</h3>
     <div class="grid ${kids?'kids-grid':''}">${visible.map(t=>`<button class="card" data-theme="${t.id}" style="--c:${t.color}" aria-pressed="${selected===t.id}"><span class="art" aria-hidden="true">${art[t.id]||'🎲'}</span>${escapeHTML(t.name)}<span class="tick" aria-hidden="true" ${selected===t.id?'':'hidden'}>✓</span></button>`).join('')}</div>
-    ${button((match?'Continuar partida':'Jogar')+arrow,match?'continue':'setup','primary')}`);
+    ${quick?button('Jogar agora '+arrow,'prepare','primary'):button((match?'Continuar partida':'Jogar')+arrow,match?'continue':'setup','primary')}`);
+  if(quick) document.querySelector('#seconds').onchange=e=>quickSeconds=Number(e.target.value);
 }
 const options = (list,initial,suffix='') => list.map(n=>`<option value="${n}" ${n===initial?'selected':''}>${n}${suffix}</option>`).join('');
 function setup(){
@@ -77,7 +84,7 @@ function setup(){
     <h2>${art[selected]||'🎲'} ${escapeHTML(title().name)}</h2>
     <label class="row">Equipes<select id="count">${options([2,3,4],2)}</select></label>
     <div class="fields">${[1,2,3,4].map(i=>`<input aria-label="Equipe ${i}" maxlength="18" placeholder="Equipe ${i}" ${i>2?'hidden':''}>`).join('')}</div>
-    <label class="row">Tempo por turno<select id="seconds">${options([30,45,60,90,120],60,' s')}</select></label>
+    <label class="row">Tempo por turno<select id="seconds">${options(durations,60,' s')}</select></label>
     <label class="row">Turnos por equipe<select id="cycles">${options([1,2,3,4,5,10],3)}</select></label>
     <small>O placar fica apenas neste navegador.</small>
     ${button('Criar partida '+arrow,'create','primary')}</section>`);
@@ -91,6 +98,7 @@ function create(){
   scoreboard();
 }
 function scoreboard(){
+  quick=false;
   if(match){selected=match.theme;kids=!!match.kids;}
   if(!match) return show('scores',`<section class="center"><h2>Placar</h2><p>Ainda não há uma partida neste navegador.</p>${button('Escolher tema','home','primary')}</section>`);
   const total = match.teams.length;
@@ -108,6 +116,7 @@ function scoreboard(){
       ${button((art[selected]||'🎲')+' '+escapeHTML(title().name)+(kids?' · Kids':'')+' · Trocar tema','home','sub')}
       <p>Coloque o celular na horizontal. Permita o uso dos sensores para jogar por inclinação.</p>
       ${button('Preparar turno '+arrow,'prepare','primary')}`}
+    ${button('Jogar no modo rápido','quick','sub')}
     ${button(finished?'Nova partida':'Encerrar partida','reset','sub')}</section>`);
 }
 function fullscreen(){
@@ -124,21 +133,20 @@ async function prepare(){
   try {
     const [words,access] = await Promise.all([json(selected),Promise.resolve(permission).catch(()=>'denied')]);
     if(!Array.isArray(words)||!words.length||!words.every(w=>typeof w==='string'&&w.trim())) throw Error();
-    if(match.theme!==selected) match.deck=[];
-    match.theme=selected;
-    save();
+    const deck=quick?[]:match.deck.filter(w=>words.includes(w));
+    const seconds=quick?quickSeconds:match.seconds;
     const pictures=kids?await loadPictures(words):null;
-    round={words,pictures,deck:match.deck.filter(w=>words.includes(w)),log:[],remaining:match.seconds*1000,armed:false,neutral:false};
+    round={words,pictures,deck,log:quick?null:[],remaining:seconds*1000,armed:false,neutral:false};
     if(access!=='denied') window.addEventListener('deviceorientation',orient);
     ready();
   } catch {
     exitFullscreen();
-    show('error','<section class="center"><p>Não foi possível carregar todas as cartas ou imagens. Verifique a conexão ou escolha outro tema.</p>'+button('Voltar','scores')+'</section>');
+    show('error','<section class="center"><p>Não foi possível carregar todas as cartas ou imagens. Verifique a conexão ou escolha outro tema.</p>'+button('Voltar',quick?'home':'scores')+'</section>');
   }
 }
 function ready(){
   show('ready',`<section class="center">${landscape.matches?`
-    <h2>${escapeHTML(team().name)}</h2><p>Celular na testa, tela para os colegas.</p>
+    <h2>${escapeHTML(quick?title().name:team().name)}</h2><p>Celular na testa, tela para os colegas.</p>
     <strong>↓ Frente = acerto &nbsp; ↑ Trás = erro</strong>
     <small id="sensor">${round.detected?'Sensor ativo · volte ao centro entre cartas':'Você também pode usar os botões na tela.'}</small>
     ${button(round.started?'Retomar':'Começar em 3 s','start','primary')}`:
@@ -163,7 +171,7 @@ function draw(){
       const j=Math.floor(Math.random()*(i+1));
       [round.deck[i],round.deck[j]]=[round.deck[j],round.deck[i]];
     }
-    if(round.deck.length>1 && round.deck.at(-1)===round.log.at(-1)?.word) round.deck.unshift(round.deck.pop());
+    if(round.deck.length>1 && round.deck.at(-1)===round.current) round.deck.unshift(round.deck.pop());
   }
   round.current=round.deck.pop();
 }
@@ -173,9 +181,9 @@ function play(){
   round.armed=round.neutral;
   round.end=performance.now()+round.remaining;
   if(!round.current) draw();
-  show('play',`<div class="hud"><span>${escapeHTML(team().name)}</span><b id="clock"></b>${button('Ⅱ Pausar','pause','sub')}</div>
+  show('play',`<div class="hud"><span>${escapeHTML(quick?title().name:team().name)}</span><b id="clock"></b>${button('Ⅱ Pausar','pause','sub')}</div>
     <div class="clue ${round.pictures?'illustrated':''}"><h1 class="word" aria-live="polite"></h1></div>
-    <div class="row">${button('↑ ✕ Errei','pass','pass')}${button('↓ ✓ Acertei','hit','good')}</div>`);
+    <div class="row"><button class="pass" data-do="pass" aria-label="Errei">✕</button><button class="good" data-do="hit" aria-label="Acertei">✓</button></div>`);
   fit();
   tick();
   timer=setInterval(tick,80);
@@ -198,14 +206,14 @@ function fit(){
 function tick(){
   const left=Math.ceil((round.end-performance.now())/1000);
   if(left<=0) return finish();
-  document.querySelector('#clock').textContent=left+' s · '+round.log.filter(x=>x.hit).length+' pts';
+  document.querySelector('#clock').textContent=left+' s'+(quick?'':' · '+round.log.filter(x=>x.hit).length+' pts');
 }
 function mark(hit){
   if(screenName!=='play'||performance.now()<round.lockUntil) return;
   if(performance.now()>=round.end) return finish();
   round.lockUntil=performance.now()+400;
   round.armed=false;
-  round.log.push({word:round.current,hit});
+  round.log?.push({word:round.current,hit});
   draw();
   fit();
   tick();
@@ -242,6 +250,14 @@ function clean(){
   exitFullscreen();
 }
 function finish(){
+  if(quick){
+    clean();
+    show('done',`<section class="center"><h2>Tempo esgotado!</h2>
+      <h3>${escapeHTML(title().name)} · ${quickSeconds} s</h3>
+      ${button('Jogar novamente','prepare','primary')}
+      ${button('Escolher tema e tempo','home','sub')}</section>`);
+    return;
+  }
   match.review=round.log;
   match.deck=round.deck;
   save();
@@ -249,7 +265,7 @@ function finish(){
   review();
 }
 function review(){
-  show('review',`<section class="stack"><h2>Tempo esgotado!</h2><h3>${escapeHTML(team().name)} · <span class="accent" id="points"></span></h3>
+  show('review',`<section class="stack"><h2>Tempo esgotado!</h2><h3>${escapeHTML(quick?title().name:team().name)} · <span class="accent" id="points"></span></h3>
     <small>${match.review.length?'Toque em uma carta para corrigir o resultado.':'Nenhuma carta marcada.'}</small>
     <div class="review">${match.review.map((x,i)=>`<button data-index="${i}"></button>`).join('')}</div>
     ${button('Confirmar pontos '+arrow,'confirm','primary')}</section>`);
@@ -264,12 +280,14 @@ function updateReview(){
   });
 }
 const actions={
+  teams:()=>{quick=false;home();},
+  quick:()=>{quick=true;home();},
   kids:()=>{kids=!kids;home();app.querySelector('.kids-switch').focus({preventScroll:true});},
   home,setup,create,scores:scoreboard,prepare,start,pause,retry:init,
   help:()=>document.querySelector('#help').showModal(),
   continue:()=>{if(match.theme!==selected) match.deck=[]; match.theme=selected;match.kids=kids;save();scoreboard();},
   hit:()=>mark(true),pass:()=>mark(false),
-  cancel:()=>{if(!round.started||confirm('Descartar este turno?')){clean();scoreboard();}},
+  cancel:()=>{if(!round.started||confirm('Descartar este turno?')){clean();if(quick) home();else scoreboard();}},
   confirm:()=>{team().points+=match.review.filter(x=>x.hit).length;delete match.review;match.turn++;save();scoreboard();},
   reset:()=>{if(confirm('Apagar o placar e voltar aos temas?')){match=null;save();home();}},
   rematch:()=>{match.turn=0;match.teams.forEach(t=>t.points=0);save();scoreboard();}

@@ -84,3 +84,20 @@ h3{font-size:21px}
 .illustrated img{width:100%;height:100%;object-fit:contain;min-height:0;filter:drop-shadow(0 4px 0 #0f0c2c66)}
 .illustrated .word{font-size:min(9vw,20dvh);overflow-wrap:normal;min-width:0}
 @media(max-height:500px) and (orientation:landscape){.kids-switch{margin-top:0}}
+.modes{display:flex;background:#15112f;border-radius:20px;max-width:350px;margin:0 auto 20px;padding:5px;gap:4px}
+.modes button{flex:1;box-shadow:none;background:transparent;color:#d7d1fc}
+.modes button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.duration{display:inline-flex;gap:12px;align-items:center}
+.hint{font-size:14px;margin:6px 0 12px}
+.play .row button{font:bold 32px/1 system-ui,sans-serif;padding:6px}
+
+@media(max-width:680px) and (orientation:portrait){
+  .logo{margin:2px auto 12px;font-size:48px}
+  .modes{margin-bottom:10px;padding:3px}
+  .kids-switch{display:inline-flex;margin:0 0 9px;font-size:16px;padding:7px 10px;gap:7px}
+  .duration{margin-left:8px;gap:5px;font-size:14px}
+  .duration select{font-size:17px;min-width:72px;padding:6px}
+  .hint{margin:-3px auto 6px}
+  .grid:not(.kids-grid) .card{min-height:clamp(80px,11dvh,108px)}
+  .grid:not(.kids-grid) .art{font-size:clamp(38px,5.8dvh,54px)}
+}
