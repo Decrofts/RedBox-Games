@@ -48,7 +48,7 @@ function save(){
   } catch { storageWarning = 'Armazenamento indisponível. Mantenha esta aba aberta.'; }
 }
 async function json(file){
-  const response = await fetch('./temas/'+file+'.json?v=5');
+  const response = await fetch('./temas/'+file+'.json?v=6');
   if(!response.ok) throw Error('Falha ao ler tema');
   return response.json();
 }
