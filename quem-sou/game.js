@@ -4,7 +4,7 @@ const key = 'quemSou.v1';
 const historyKey = 'quemSou.history.v1';
 let results = [], lastGame;
 const finished = () => match.turn >= match.teams.length * match.cycles;
-const art = {animais:'🦁',comidas:'🍕',filmes:'🍿',esportes:'⚽',profissoes:'👨‍🚀',lugares:'🌎',objetos:'⏰',acoes:'🎭',personagens:'🦸'};
+const art = {animais:'🦁',comidas:'🍕',filmes:'🍿',esportes:'⚽',profissoes:'👨‍🚀',lugares:'🌎',objetos:'⏰',acoes:'🎭',personagens:'📺'};
 const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 const backLink = '<a class="back" href="../" aria-label="Voltar para RedBox Games" title="RedBox Games"><img src="../redbox.svg" alt=""></a>';
 const trophy = icon('M6 4h12v5a6 6 0 0 1-12 0z M6 6H2q0 6 5 6 M18 6h4q0 6-5 6 M12 15v5 M7 21h10');
@@ -48,7 +48,7 @@ function save(){
   } catch { storageWarning = 'Armazenamento indisponível. Mantenha esta aba aberta.'; }
 }
 async function json(file){
-  const response = await fetch('./temas/'+file+'.json?v=6');
+  const response = await fetch('./temas/'+file+'.json?v=8');
   if(!response.ok) throw Error('Falha ao ler tema');
   return response.json();
 }
@@ -201,7 +201,7 @@ async function prepare(){
   try {
     const [words,access] = await Promise.all([json(kids?'kids/'+selected:selected),Promise.resolve(permission).catch(()=>'denied')]);
     if(!Array.isArray(words)||!words.length||!words.every(w=>typeof w==='string'&&w.trim())) throw Error();
-    const deck=quick?[]:match.deck.filter(w=>words.includes(w));
+    const deck=quick||match.deck.some(w=>!words.includes(w))?[]:[...match.deck];
     const seconds=quick?quickSeconds:match.seconds;
     const pictures=kids?await loadPictures(words):null;
     round={words,pictures,deck,log:quick?null:[],remaining:seconds*1000,armed:false,neutral:false};
