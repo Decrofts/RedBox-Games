@@ -38,5 +38,10 @@
     "id": "acoes",
     "name": "Ações",
     "color": "#f19de6"
+  },
+  {
+    "id": "personagens",
+    "name": "Personagens",
+    "color": "#90e1f4"
   }
 ]

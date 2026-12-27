@@ -41,6 +41,6 @@ GitHub Pages publica a raiz da branch main. Para atualizar, envie as alteraçõe
 
 ## Modo Kids
 
-Na tela de temas, ligue o Modo Kids para escolher Animais ou Objetos com ilustrações. Os desenhos são carregados antes da contagem. Ao adicionar palavras nesses temas, associe cada texto ao nome de um SVG local (sem extensão) em temas/imagens.json.
+Na tela de temas, ligue o Modo Kids para escolher Animais ou Objetos com ilustrações. Os desenhos são carregados antes da contagem. O modo normal tem 100 cartas por tema. O Kids usa listas separadas em temas/kids/ com 40 cartas por tema. Ao adicionar palavras no Kids, associe cada texto ao nome de um SVG local (sem extensão) em temas/imagens.json.
 
 Os SVG com nomes em códigos Unicode são gráficos originais sem alterações de [Twemoji](https://github.com/jdecked/twemoji), Twitter, Inc. e colaboradores, distribuídos sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), pacote @twemoji/svg 15.0.0. Os demais desenhos foram criados para o jogo.

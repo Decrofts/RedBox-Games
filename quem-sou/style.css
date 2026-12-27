@@ -110,3 +110,5 @@ h3{font-size:21px}
 .back img{width:42px}
 .back.full{margin-top:15px}
 @media(max-width:360px){header{gap:4px}header button{padding-inline:7px;gap:4px;font-size:14px}}
+.grid .card:last-child:nth-child(4n+1){grid-column:1/-1;flex-direction:row;gap:16px;min-height:82px}
+.grid .card:last-child:nth-child(4n+1) .art{font-size:48px}
