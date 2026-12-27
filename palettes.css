@@ -1,0 +1,26 @@
+/* A mesma paleta identifica o jogo na vitrine e dentro da partida. */
+:root{
+  --base:#70091f;
+  --glow:#e5223b;
+  --depth:#580a1b;
+}
+[data-game="quem-sou"]{
+  --base:#072462;
+  --glow:#126cd8;
+  --depth:#053276;
+  --cover:#1589ec;
+  --shine:#44c6ff;
+  --action:#ffdb4a;
+  --edge:#d58a2e;
+  --ink:#071e4d;
+}
+[data-game="cantarola"]{
+  --base:#24104d;
+  --glow:#712ac1;
+  --depth:#431491;
+  --cover:#8b42e7;
+  --shine:#c67aff;
+  --action:#70f6df;
+  --edge:#19adab;
+  --ink:#251049;
+}
