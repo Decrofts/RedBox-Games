@@ -1,0 +1,278 @@
+'use strict';
+const app = document.querySelector('#app');
+const key = 'quemSou.v1';
+const art = {animais:'🦁',comidas:'🍕',filmes:'🍿',esportes:'⚽',profissoes:'👨‍🚀',lugares:'🌎',objetos:'⏰',acoes:'🎭'};
+const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+const trophy = icon('M6 4h12v5a6 6 0 0 1-12 0z M6 6H2q0 6 5 6 M18 6h4q0 6-5 6 M12 15v5 M7 21h10');
+const question = icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 .5-1 2 M12 17v.1');
+const arrow = icon('M4 12h16m-7-7 7 7-7 7');
+const escapeHTML = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let themes, selected, match, round, timer, screenName, storageWarning = '';
+const landscape = matchMedia('(orientation: landscape)');
+const team = () => match.teams[match.turn % match.teams.length];
+const title = () => themes.find(t => t.id === selected);
+const button = (label,action,style='') => `<button class="${style}" data-do="${action}">${label}</button>`;
+function show(name,html){
+  screenName = name;
+  app.className = name === 'play' ? 'play' : '';
+  app.innerHTML = html;
+  window.scrollTo(0,0);
+}
+function save(){
+  try {
+    if(match) localStorage.setItem(key,JSON.stringify(match));
+    else localStorage.removeItem(key);
+  } catch { storageWarning = 'Armazenamento indisponível. Mantenha esta aba aberta.'; }
+}
+async function json(file){
+  const response = await fetch('./temas/'+file+'.json');
+  if(!response.ok) throw Error('Falha ao ler tema');
+  return response.json();
+}
+async function init(){
+  try {
+    themes = await json('index');
+    selected = themes[0].id;
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if(saved?.teams?.length && themes.some(t=>t.id===saved.theme)){
+        match = saved;
+        selected = saved.theme;
+      }
+    } catch { storageWarning = 'Não foi possível recuperar o placar.'; }
+    if(match?.review) review();
+    else if(match) scoreboard();
+    else home();
+  } catch { show('error','<p>Não foi possível abrir os temas. Confira sua conexão.</p>'+button('Tentar de novo','retry')); }
+}
+function home(){
+  show('home',`<header>${button(question+' Como jogar','help')}${button(trophy+' Placar','scores')}</header>
+    <h1 class="logo">Quem <b>Sou?</b></h1>
+    <h3>Escolha um tema</h3>
+    <div class="grid">${themes.map(t=>`<button class="card" data-theme="${t.id}" style="--c:${t.color}" aria-pressed="${selected===t.id}"><span class="art" aria-hidden="true">${art[t.id]||'🎲'}</span>${escapeHTML(t.name)}<span class="tick" aria-hidden="true" ${selected===t.id?'':'hidden'}>✓</span></button>`).join('')}</div>
+    ${button((match?'Continuar partida':'Jogar')+arrow,match?'continue':'setup','primary')}`);
+}
+const options = (list,initial,suffix='') => list.map(n=>`<option value="${n}" ${n===initial?'selected':''}>${n}${suffix}</option>`).join('');
+function setup(){
+  show('setup',`<section class="stack">
+    <div class="row">${button('‹ Voltar','home','sub')}${button(question+' Como jogar','help','sub')}</div>
+    <h2>${art[selected]||'🎲'} ${escapeHTML(title().name)}</h2>
+    <label class="row">Equipes<select id="count">${options([2,3,4],2)}</select></label>
+    <div class="fields">${[1,2,3,4].map(i=>`<input aria-label="Equipe ${i}" maxlength="18" placeholder="Equipe ${i}" ${i>2?'hidden':''}>`).join('')}</div>
+    <label class="row">Tempo por turno<select id="seconds">${options([30,45,60,90,120],60,' s')}</select></label>
+    <label class="row">Turnos por equipe<select id="cycles">${options([1,2,3,4,5,10],3)}</select></label>
+    <small>O placar fica apenas neste navegador.</small>
+    ${button('Criar partida '+arrow,'create','primary')}</section>`);
+  document.querySelector('#count').onchange = e => app.querySelectorAll('input').forEach((el,i)=>el.hidden=i>=Number(e.target.value));
+}
+function create(){
+  const teams = [...app.querySelectorAll('input:not([hidden])')].map(el=>({name:el.value.trim()||el.placeholder,points:0}));
+  if(new Set(teams.map(t=>t.name.toLowerCase())).size!==teams.length) return alert('Escolha nomes diferentes para as equipes.');
+  match = {teams,seconds:+document.querySelector('#seconds').value,cycles:+document.querySelector('#cycles').value,turn:0,theme:selected,deck:[]};
+  save();
+  scoreboard();
+}
+function scoreboard(){
+  if(!match) return show('scores',`<section class="center"><h2>Placar</h2><p>Ainda não há uma partida neste navegador.</p>${button('Escolher tema','home','primary')}</section>`);
+  const total = match.teams.length;
+  const finished = match.turn >= total*match.cycles;
+  const best = Math.max(...match.teams.map(t=>t.points));
+  const winners = match.teams.filter(t=>t.points===best);
+  const result = winners.length>1 ? 'Empate!' : escapeHTML(winners[0].name)+' venceu!';
+  show('scores',`<section class="stack">
+    <h2 class="accent">${finished?'🏆 '+result:'Placar'}</h2>
+    <p>${finished?'Fim da partida':'Rodada '+(1+Math.floor(match.turn/total))+' de '+match.cycles+' · '+match.seconds+' s por turno'}</p>
+    ${match.teams.map(t=>`<div class="score row"><span>${escapeHTML(t.name)}</span><b>${t.points}</b></div>`).join('')}
+    <small>${storageWarning||'Placar local · '+match.turn+' de '+total*match.cycles+' turnos'}</small>
+    ${finished?button('Jogar novamente','rematch','primary'):`
+      <h3>Vez de ${escapeHTML(team().name)}</h3>
+      ${button((art[selected]||'🎲')+' '+escapeHTML(title().name)+' · Trocar tema','home','sub')}
+      <p>Coloque o celular na horizontal. Permita o uso dos sensores para jogar por inclinação.</p>
+      ${button('Preparar turno '+arrow,'prepare','primary')}`}
+    ${button(finished?'Nova partida':'Encerrar partida','reset','sub')}</section>`);
+}
+function fullscreen(){
+  try { if(!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{}); } catch {}
+}
+function exitFullscreen(){
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+}
+async function prepare(){
+  show('loading','<section class="center"><h2>Preparando…</h2></section>');
+  let permission;
+  try { permission = window.DeviceOrientationEvent?.requestPermission?.(); } catch { permission = 'denied'; }
+  fullscreen();
+  try {
+    const [words,access] = await Promise.all([json(selected),Promise.resolve(permission).catch(()=>'denied')]);
+    if(!Array.isArray(words)||!words.length||!words.every(w=>typeof w==='string'&&w.trim())) throw Error();
+    if(match.theme!==selected) match.deck=[];
+    match.theme=selected;
+    save();
+    round={words,deck:match.deck.filter(w=>words.includes(w)),log:[],remaining:match.seconds*1000,armed:false,neutral:false};
+    if(access!=='denied') window.addEventListener('deviceorientation',orient);
+    ready();
+  } catch {
+    exitFullscreen();
+    show('error','<section class="center"><p>Não foi possível ler as cartas deste tema. Verifique a conexão ou escolha outro tema.</p>'+button('Voltar','scores')+'</section>');
+  }
+}
+function ready(){
+  show('ready',`<section class="center">${landscape.matches?`
+    <h2>${escapeHTML(team().name)}</h2><p>Celular na testa, tela para os colegas.</p>
+    <strong>↓ Chão = acerto &nbsp; ↑ Teto = passar</strong>
+    <small id="sensor">${round.detected?'Sensor ativo · volte ao centro entre cartas':'Você também pode usar os botões na tela.'}</small>
+    ${button(round.started?'Retomar':'Começar em 3 s','start','primary')}`:
+    '<span class="turn">⟳</span><h2>Gire o celular</h2><p>Deixe a tela na horizontal e desbloqueie a rotação.</p>'}
+    ${button('Cancelar turno','cancel','sub')}</section>`);
+}
+function start(){
+  if(!landscape.matches||document.hidden) return;
+  fullscreen();
+  let n=3;
+  show('count','<section class="center"><h1 class="word accent">3</h1></section>');
+  timer=setInterval(()=>{
+    n--;
+    if(n) app.querySelector('h1').textContent=n;
+    else {clearInterval(timer); play();}
+  },1000);
+}
+function draw(){
+  if(!round.deck.length){
+    round.deck=[...round.words];
+    for(let i=round.deck.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [round.deck[i],round.deck[j]]=[round.deck[j],round.deck[i]];
+    }
+    if(round.deck.length>1 && round.deck.at(-1)===round.log.at(-1)?.word) round.deck.unshift(round.deck.pop());
+  }
+  round.current=round.deck.pop();
+}
+function play(){
+  if(!landscape.matches||document.hidden) return ready();
+  round.started=true;
+  round.armed=round.neutral;
+  round.end=performance.now()+round.remaining;
+  if(!round.current) draw();
+  show('play',`<div class="hud"><span>${escapeHTML(team().name)}</span><b id="clock"></b>${button('Ⅱ Pausar','pause','sub')}</div>
+    <h1 class="word" aria-live="polite"></h1>
+    <div class="row">${button('↑ Passar','pass','pass')}${button('↓ Acertei','hit','good')}</div>`);
+  fit();
+  tick();
+  timer=setInterval(tick,80);
+}
+function fit(){
+  if(screenName!=='play') return;
+  const el=app.querySelector('.word');
+  el.textContent=round.current;
+  el.style.fontSize='';
+  const height=app.clientHeight-app.querySelector('.hud').offsetHeight-app.querySelector('.row').offsetHeight-70;
+  let size=parseFloat(getComputedStyle(el).fontSize);
+  while((el.offsetHeight>height||el.scrollWidth>el.clientWidth)&&size>20){
+    size-=3; el.style.fontSize=size+'px';
+  }
+}
+function tick(){
+  const left=Math.ceil((round.end-performance.now())/1000);
+  if(left<=0) return finish();
+  document.querySelector('#clock').textContent=left+' s · '+round.log.filter(x=>x.hit).length+' pts';
+}
+function mark(hit){
+  if(screenName!=='play'||performance.now()<round.lockUntil) return;
+  if(performance.now()>=round.end) return finish();
+  round.lockUntil=performance.now()+400;
+  round.armed=false;
+  round.log.push({word:round.current,hit});
+  draw();
+  fit();
+  tick();
+  app.animate?.([{backgroundColor:hit?'#168363':'#ac435e'},{backgroundColor:'transparent'}],400);
+  navigator.vibrate?.(hit?80:[35,40,35]);
+}
+// A projeção do eixo normal à tela dispensa distinguir paisagem à esquerda e à direita.
+function orient({beta,gamma}){
+  if(!round||!Number.isFinite(beta)||!Number.isFinite(gamma)) return;
+  const rad=Math.PI/180;
+  const z=Math.cos(beta*rad)*Math.cos(gamma*rad);
+  if(!round.detected){
+    round.detected=true;
+    const label=document.querySelector('#sensor');
+    if(label) label.textContent='Sensor ativo · volte ao centro entre cartas';
+  }
+  round.neutral=Math.abs(z)<0.35;
+  if(round.neutral) round.armed=true;
+  if(screenName==='play'&&round.armed&&Math.abs(z)>0.72) mark(z<0);
+}
+function pause(){
+  if(!['count','play'].includes(screenName)) return;
+  clearInterval(timer);
+  if(screenName==='play'){
+    round.remaining=round.end-performance.now();
+    if(round.remaining<=0) return finish();
+  }
+  ready();
+}
+function clean(){
+  clearInterval(timer);
+  window.removeEventListener('deviceorientation',orient);
+  round=null;
+  exitFullscreen();
+}
+function finish(){
+  match.review=round.log;
+  match.deck=round.deck;
+  save();
+  clean();
+  review();
+}
+function review(){
+  show('review',`<section class="stack"><h2>Tempo esgotado!</h2><h3>${escapeHTML(team().name)} · <span class="accent" id="points"></span></h3>
+    <small>${match.review.length?'Toque em uma carta para corrigir o resultado.':'Nenhuma carta marcada.'}</small>
+    <div class="review">${match.review.map((x,i)=>`<button data-index="${i}"></button>`).join('')}</div>
+    ${button('Confirmar pontos '+arrow,'confirm','primary')}</section>`);
+  updateReview();
+}
+function updateReview(){
+  app.querySelector('#points').textContent='+'+match.review.filter(x=>x.hit).length+' pts';
+  app.querySelectorAll('[data-index]').forEach((el,i)=>{
+    const x=match.review[i];
+    el.className=x.hit?'good':'pass';
+    el.textContent=(x.hit?'✓ Acerto · ':'↷ Passe · ')+x.word;
+  });
+}
+const actions={
+  home,setup,create,scores:scoreboard,prepare,start,pause,retry:init,
+  help:()=>document.querySelector('#help').showModal(),
+  continue:()=>{if(match.theme!==selected) match.deck=[]; match.theme=selected;save();scoreboard();},
+  hit:()=>mark(true),pass:()=>mark(false),
+  cancel:()=>{if(!round.started||confirm('Descartar este turno?')){clean();scoreboard();}},
+  confirm:()=>{team().points+=match.review.filter(x=>x.hit).length;delete match.review;match.turn++;save();scoreboard();},
+  reset:()=>{if(confirm('Apagar o placar e voltar aos temas?')){match=null;save();home();}},
+  rematch:()=>{match.turn=0;match.teams.forEach(t=>t.points=0);save();scoreboard();}
+};
+app.addEventListener('click',e=>{
+  const el=e.target.closest('button');
+  if(!el) return;
+  if(el.dataset.theme){
+    selected=el.dataset.theme;
+    app.querySelectorAll('.card').forEach(card=>{
+      card.setAttribute('aria-pressed',card===el);
+      card.querySelector('.tick').hidden=card!==el;
+    });
+  } else if(el.dataset.index!==undefined){
+    const item=match.review[el.dataset.index];
+    item.hit=!item.hit;
+    save();updateReview();
+  } else actions[el.dataset.do]?.();
+});
+landscape.addEventListener('change',()=>{
+  if(screenName==='ready') ready();
+  else if(!landscape.matches) pause();
+});
+window.addEventListener('resize',fit);
+document.addEventListener('visibilitychange',()=>{if(document.hidden) pause();});
+document.addEventListener('keydown',e=>{
+  if(screenName!=='play'||e.repeat) return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();mark(e.key==='ArrowDown');}
+  if(e.key==='Escape') pause();
+});
+init();

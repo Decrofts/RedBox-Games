@@ -1,0 +1,32 @@
+# Quem Sou?
+
+[Jogar no celular](https://decrofts.github.io/QuemSou/)
+
+Jogo de adivinhação em português para 2 a 4 equipes no mesmo aparelho. O site é estático e não precisa de cadastro, servidor de aplicação ou banco pago.
+
+## Partida
+
+Escolha o tema, os nomes das equipes, a duração e quantos turnos cada equipe vai jogar. Permita o sensor se o navegador solicitar. Com a rotação desbloqueada, segure o aparelho na horizontal, na testa e com a tela voltada para o grupo.
+
+- Vire a tela para o chão para pontuar ou para o teto para passar. Volte ao centro entre cartas.
+- Sem sensor, use os botões ou as setas ↓ e ↑.
+- Em Mímica, use apenas gestos. Nos demais temas, dê dicas sem dizer a resposta.
+- Ao fim do turno, toque nas cartas para corrigir os resultados e confirme o placar.
+
+A tela cheia depende do navegador. A página usa a área disponível se a solicitação for recusada. Girar para retrato ou trocar de aba pausa o turno. O navegador guarda a partida em localStorage, incluindo a revisão pendente. Recarregar no meio de um turno reinicia esse turno. Limpar os dados do site apaga o placar. Os nomes, os pontos e as leituras do sensor não são enviados ao servidor.
+
+## Temas
+
+Cada arquivo em temas é uma lista JSON de textos. Para acrescentar um tema, crie um arquivo como temas/frutas.json com uma lista de palavras e adicione uma entrada em temas/index.json.
+
+```json
+{"id":"frutas","name":"Frutas","color":"#ffbf77"}
+```
+
+Use o nome do arquivo sem extensão como id. O mapa art em game.js define o emoji opcional. O jogo embaralha o tema e esgota o baralho antes de repetir, enquanto o tema permanecer selecionado.
+
+## Desenvolvimento
+
+Execute `python -m http.server 8000 --bind 127.0.0.1` na raiz e abra http://localhost:8000. Para testar os sensores em um celular, use a página publicada em HTTPS. Abrir diretamente o HTML pelo sistema de arquivos pode bloquear a leitura dos JSON.
+
+GitHub Pages publica a raiz da branch main. Para atualizar, envie as alterações a essa branch. A fonte Baloo 2 acompanha o projeto sob a licença em FONT-LICENSE.txt.

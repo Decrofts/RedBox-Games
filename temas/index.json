@@ -1,0 +1,42 @@
+[
+  {
+    "id": "animais",
+    "name": "Animais",
+    "color": "#ffbd56"
+  },
+  {
+    "id": "comidas",
+    "name": "Comidas",
+    "color": "#ff899e"
+  },
+  {
+    "id": "filmes",
+    "name": "Filmes",
+    "color": "#b7a0ff"
+  },
+  {
+    "id": "esportes",
+    "name": "Esportes",
+    "color": "#66e3b7"
+  },
+  {
+    "id": "profissoes",
+    "name": "Profissões",
+    "color": "#7acfff"
+  },
+  {
+    "id": "lugares",
+    "name": "Lugares",
+    "color": "#ff986b"
+  },
+  {
+    "id": "objetos",
+    "name": "Objetos",
+    "color": "#ffe373"
+  },
+  {
+    "id": "acoes",
+    "name": "Mímica",
+    "color": "#f19de6"
+  }
+]
