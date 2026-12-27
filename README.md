@@ -44,3 +44,24 @@ GitHub Pages publica a raiz da branch main. Para atualizar, envie as alteraçõe
 Na tela de temas, ligue o Modo Kids para escolher Animais ou Objetos com ilustrações. Os desenhos são carregados antes da contagem. O modo normal tem 100 cartas por tema. O Kids usa listas separadas em temas/kids/ com 40 cartas por tema. Ao adicionar palavras no Kids, associe cada texto ao nome de um SVG local (sem extensão) em temas/imagens.json.
 
 Os SVG com nomes em códigos Unicode são gráficos originais sem alterações de [Twemoji](https://github.com/jdecked/twemoji), Twitter, Inc. e colaboradores, distribuídos sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), pacote @twemoji/svg 15.0.0. Os demais desenhos foram criados para o jogo.
+## [Cantarola!](https://decrofts.github.io/RedBox-Games/cantarola/)
+
+Passe o celular a quem vai cantarolar. Essa pessoa revela a música em segredo, pode trocar antes do início e dá a pista sem usar palavras. A resposta é julgada pelo grupo. Se o tempo acabar, o resultado inicial é erro.
+
+- Rápido e Kids não contam pontos. Kids usa o catálogo infantil.
+- Em Equipes, cada equipe tem uma música por rodada. Cada acerto vale um ponto. Há até três trocas por turno, reservando uma música para cada turno restante. É possível corrigir o resultado antes de avançar.
+- Estilos, décadas, origens, idiomas e dificuldades podem ser combinados. Seleções na mesma categoria são alternativas. A seleção vazia aceita todas as opções daquela categoria.
+
+### Áudios e privacidade
+
+Em Meus áudios, pesquise uma música e selecione um arquivo compatível que você tem autorização para usar. Para importar vários arquivos, nomeie cada um como Título.ext ou Artista - Título.ext. Só há vínculo automático para uma correspondência única. A importação em lote ignora vínculos existentes. Para remover ou substituir um arquivo, abra a música vinculada.
+
+A reprodução é tentada após o resultado, inclusive por tempo esgotado. Se o navegador bloquear o início automático, toque no controle do áudio. O catálogo não traz gravações. Não há integração com serviços de streaming nem envio de arquivos.
+
+O navegador guarda os arquivos no IndexedDB (redbox.cantarola) e as preferências e o histórico em localStorage (prefixo cantarola.). Limpar os dados do site também apaga os vínculos. As partidas em curso não são restauradas ao atualizar a página.
+
+### Catálogo
+
+Os arquivos em cantarola/musicas/ são listas JSON. Mantenha cada id estável e exclusivo, pois o navegador usa esse número para localizar o áudio. Para adicionar um estilo, inclua o nome do arquivo em files no início de cantarola/game.js.
+
+Os anos são referências de gravação ou lançamento, incluindo regravações. Origem usa o artista ou versão de referência. Estilo e dificuldade são classificações editoriais. Compositores podem incluir só parte dos autores. O catálogo é para jogo e não constitui ficha técnica oficial.

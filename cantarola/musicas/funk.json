@@ -1,0 +1,22 @@
+[
+  {"id":306,"nome":"Nosso Sonho","artista":"Claudinho & Buchecha","compositores":["Buchecha"],"ano":1996,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":307,"nome":"Conquista","artista":"Claudinho & Buchecha","compositores":["Buchecha"],"ano":1996,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Média"},
+  {"id":308,"nome":"Quero Te Encontrar","artista":"Claudinho & Buchecha","compositores":["Buchecha"],"ano":1997,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Média"},
+  {"id":309,"nome":"Só Love","artista":"Claudinho & Buchecha","compositores":["Buchecha"],"ano":1998,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":310,"nome":"Fico Assim sem Você","artista":"Claudinho & Buchecha","compositores":["Abdullah","Cacá Moraes"],"ano":2002,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Média"},
+  {"id":311,"nome":"Rap da Felicidade","artista":"Cidinho & Doca","compositores":["MC Cidinho","MC Doca"],"ano":1995,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":312,"nome":"Cerol na Mão","artista":"Bonde do Tigrão","compositores":["D.j. Alex","Leandrinho","Marcao"],"ano":2001,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Fácil","fonteAutoria":"https://www.cifraclub.com.br/bonde-do-tigrao/cerol-na-mao/letra/"},
+  {"id":313,"nome":"O Baile Todo","artista":"Bonde do Tigrão","compositores":["Tigrão"],"ano":2001,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Média"},
+  {"id":314,"nome":"Se Ela Dança, Eu Danço","artista":"MC Leozinho","compositores":["MC Leozinho"],"ano":2005,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":315,"nome":"Glamurosa","artista":"MC Marcinho","compositores":["MC Marcinho"],"ano":2001,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":316,"nome":"Princesa","artista":"MC Marcinho","compositores":["MC Marcinho"],"ano":1998,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Média"},
+  {"id":317,"nome":"Eu Tô Tranquilão","artista":"MC Sapão","compositores":["MC Sapão"],"ano":2005,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Difícil"},
+  {"id":318,"nome":"Vou Desafiar Você","artista":"MC Sapão","compositores":["Mc Ricardo","Dj Tubarao","Dj Detona"],"ano":2015,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Média","fonteAutoria":"https://www.cifraclub.com.br/mc-sapao/vou-desafiar-voce/"},
+  {"id":319,"nome":"Hoje","artista":"Ludmilla","compositores":["Umberto Tavares","Jefferson Junior"],"ano":2014,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Fácil","fonteAutoria":"https://www.cifraclub.com.br/ludmilla/hoje/letra/"},
+  {"id":320,"nome":"Cheguei","artista":"Ludmilla","compositores":["Wallace Vianna","Andre Vieira"],"ano":2016,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Média","fonteAutoria":"https://www.cifraclub.com.br/ludmilla/cheguei/letra/"},
+  {"id":321,"nome":"Bom","artista":"Ludmilla","compositores":["Umberto Tavares","Jefferson Jr"],"ano":2016,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Fácil","fonteAutoria":"https://www.cifraclub.com.br/ludmilla/bom-part-iza/letra/"},
+  {"id":322,"nome":"Olha a Explosão","artista":"Kevinho","compositores":["Kevinho"],"ano":2016,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":323,"nome":"O Grave Bater","artista":"Kevinho","compositores":["Jhef"],"ano":2017,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Média","fonteAutoria":"https://www.cifraclub.com.br/mc-kevinho/o-grave-bater/letra/"},
+  {"id":324,"nome":"Bum Bum Tam Tam","artista":"MC Fioti","compositores":["MC Fioti"],"ano":2017,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":325,"nome":"Baile de Favela","artista":"MC João","compositores":["MC João"],"ano":2015,"estilo":"Funk","idioma":"Português","pais":"Brasil","dificuldade":"Média"}
+]

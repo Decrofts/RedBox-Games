@@ -1,0 +1,22 @@
+[
+  {"id":481,"nome":"Detalhes","artista":"Roberto Carlos","compositores":["Roberto Carlos","Erasmo Carlos"],"ano":1971,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":482,"nome":"Como Vai Você","artista":"Roberto Carlos","compositores":["Antônio Marcos","Mário Marcos"],"ano":1972,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Média"},
+  {"id":483,"nome":"Amigo","artista":"Roberto Carlos","compositores":["Roberto Carlos","Erasmo Carlos"],"ano":1977,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Média"},
+  {"id":484,"nome":"Café da Manhã","artista":"Roberto Carlos","compositores":["Roberto Carlos","Erasmo Carlos"],"ano":1978,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":485,"nome":"Emoções","artista":"Roberto Carlos","compositores":["Roberto Carlos","Erasmo Carlos"],"ano":1981,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Média"},
+  {"id":486,"nome":"Eu Quero Apenas","artista":"Roberto Carlos","compositores":["Roberto Carlos","Erasmo Carlos"],"ano":1974,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":487,"nome":"Além do Horizonte","artista":"Roberto Carlos","compositores":["Roberto Carlos","Erasmo Carlos"],"ano":1975,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Difícil"},
+  {"id":488,"nome":"Azul da Cor do Mar","artista":"Tim Maia","compositores":["Tim Maia"],"ano":1970,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":489,"nome":"Primavera","artista":"Tim Maia","compositores":["Cassiano","Silvio Rochael"],"ano":1970,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Média"},
+  {"id":490,"nome":"Não Quero Dinheiro","artista":"Tim Maia","compositores":["Tim Maia"],"ano":1971,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":491,"nome":"Gostava Tanto de Você","artista":"Tim Maia","compositores":["Edson Trindade"],"ano":1973,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":492,"nome":"Me Dê Motivo","artista":"Tim Maia","compositores":["Sullivan","Paulo Massadas"],"ano":1983,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Média"},
+  {"id":493,"nome":"Pai","artista":"Fábio Jr.","compositores":["Fábio Jr."],"ano":1979,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":494,"nome":"Alma Gêmea","artista":"Fábio Jr.","compositores":["Peninha"],"ano":1994,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Média"},
+  {"id":495,"nome":"Quem de Nós Dois","artista":"Ana Carolina","compositores":["Ana Carolina","Dudu Falcão"],"ano":2001,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":496,"nome":"Boa Sorte / Good Luck","artista":"Vanessa da Mata","compositores":["Vanessa da Mata"],"ano":2007,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":497,"nome":"Amado","artista":"Vanessa da Mata","compositores":["Vanessa da Mata"],"ano":2007,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Média"},
+  {"id":498,"nome":"Esquadros","artista":"Adriana Calcanhotto","compositores":["Adriana Calcanhotto"],"ano":1992,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Fácil"},
+  {"id":499,"nome":"Mentiras","artista":"Adriana Calcanhotto","compositores":["Adriana Calcanhotto"],"ano":1992,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Difícil"},
+  {"id":500,"nome":"Vambora","artista":"Adriana Calcanhotto","compositores":["Adriana Calcanhotto"],"ano":1998,"estilo":"Românticas","idioma":"Português","pais":"Brasil","dificuldade":"Média"}
+]

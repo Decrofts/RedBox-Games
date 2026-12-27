@@ -47,3 +47,14 @@ footer:before,footer:after{content:"";width:46px;height:1px;background:#ffffff33
  main{padding-block:14px}h1{font-size:34px}h2{font-size:19px;margin:12px 0}
  .game{padding:18px 5%}.deck{max-width:245px}.info{width:53%}h3{font-size:40px}p{font-size:14px;margin:6px 0 12px}.play{padding:8px 32px;font-size:22px}footer{margin:20px 0 0}
 }
+.music{background:radial-gradient(circle at 82% 40%,#fc6497,transparent 48%),linear-gradient(130deg,#9d205a,#d23679);box-shadow:inset 0 3px #ffffff44,0 8px #791744,0 20px 34px #09091e55}
+.music h3{text-shadow:0 5px #741644}
+@media(max-width:650px) and (orientation:portrait), (max-width:540px){
+ .game{padding-block:22px 24px}
+ .deck{width:min(65%,22vh,195px);margin-bottom:12px}
+ h3{font-size:clamp(38px,12vw,52px)}
+ p{font-size:15px;margin:6px auto 14px}
+ .play{padding:9px 28px;font-size:23px}
+}
+@media(min-width:651px){.game{padding-block:30px}.deck{max-width:280px}}
+@media(max-width:360px){.music h3{font-size:36px}}

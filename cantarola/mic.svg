@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 232">
+<defs>
+<pattern id="net" patternUnits="userSpaceOnUse" width="11" height="11" patternTransform="rotate(45)"><rect width="11" height="11" fill="#efffff"/><circle cx="5" cy="5" r="3" fill="#7788b5"/></pattern>
+<linearGradient id="grip"><stop stop-color="#ff7b8b"/><stop offset=".7" stop-color="#fe3d70"/><stop offset="1" stop-color="#bc246b"/></linearGradient>
+</defs>
+<g stroke="#211739" stroke-width="6" stroke-linejoin="round">
+<circle cx="134" cy="116" r="94" fill="#302557"/>
+<g fill="none" stroke="#514078" stroke-width="2"><circle cx="134" cy="116" r="82"/><circle cx="134" cy="116" r="74"/><circle cx="134" cy="116" r="66"/><circle cx="134" cy="116" r="58"/></g>
+<path d="M47 94L134 116 66 56M220 136L134 116 201 174" fill="#72629c" stroke="none"/>
+<circle cx="134" cy="116" r="43" fill="#ffca49"/><circle cx="134" cy="116" r="9" fill="#fff"/>
+<g transform="rotate(35 176 116)">
+<path d="M175 215Q193 237 211 217" fill="none"/>
+<path d="M139 80H213L194 214H158Z" fill="url(#grip)"/>
+<path d="M151 175L201 175M154 188L198 188"/>
+<rect x="168" y="123" width="15" height="31" rx="7" fill="#74ffe5"/>
+<circle cx="176" cy="64" r="57" fill="url(#net)"/>
+<rect x="114" y="54" width="124" height="19" rx="9" fill="#91f6ec"/>
+</g></g>
+<g fill="#ffe064"><path d="M29 46Q47 45 51 21Q55 44 74 46Q54 49 51 71Q47 49 29 46M249 170Q268 168 272 145Q275 166 294 170Q275 172 272 194Q268 173 249 170"/><path d="M21 157L15 97L53 84L54 103L29 111L34 153Q34 168 17 170Q2 170 5 160Q7 151 21 151Z" transform="translate(12 7) rotate(-12 21 157)"/></g>
+<path fill="#89ffe0" d="M277 108V52L311 65V82L289 73V110Q289 123 273 124Q257 124 261 113Q263 105 277 108"/>
+</svg>
