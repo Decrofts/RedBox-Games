@@ -84,11 +84,44 @@ function home(){
     </div>
     <button class="kids-switch" role="switch" aria-checked="${kids}" data-do="kids">Modo Kids <span></span></button>
     ${quick?`<label class="duration">Tempo <select id="seconds">${options(durations,quickSeconds,' s')}</select></label><p class="hint">Sem equipes e sem pontuação</p>`:''}
-    <h3>${kids?'Escolha um tema com imagens':'Escolha um tema'}</h3>
-    <div class="grid ${kids?'kids-grid':''}">${visible.map(t=>`<button class="card" data-theme="${t.id}" style="--c:${t.color}" aria-pressed="${selected===t.id}"><span class="art" aria-hidden="true">${art[t.id]||'🎲'}</span>${escapeHTML(t.name)}<span class="tick" aria-hidden="true" ${selected===t.id?'':'hidden'}>✓</span></button>`).join('')}</div>
+    ${kids?'<h3>Escolha um tema com imagens</h3>':`
+    <div class="theme-nav">
+      <button aria-label="Temas anteriores" aria-controls="themes" data-step="-1">‹</button>
+      <h3>Escolha um tema</h3>
+      <button aria-label="Próximos temas" aria-controls="themes" data-step="1">›</button>
+    </div>`}
+    <div id="themes" role="group" aria-label="Temas" class="grid ${kids?'kids-grid':'track'}">${visible.map(t=>`<button class="card" data-theme="${t.id}" style="--c:${t.color}" aria-pressed="${selected===t.id}"><span class="art" aria-hidden="true">${art[t.id]||'🎲'}</span>${escapeHTML(t.name)}<span class="tick" aria-hidden="true" ${selected===t.id?'':'hidden'}>✓</span></button>`).join('')}</div>
     ${quick?button('Jogar agora '+arrow,'prepare','primary'):button((match?'Continuar partida':'Jogar')+arrow,match?'continue':'setup','primary')}`);
+  if(!kids) setupTrack();
   if(quick) document.querySelector('#seconds').onchange=e=>quickSeconds=Number(e.target.value);
 }
+function setupTrack(){
+  const track=app.querySelector('.track');
+  const arrows=app.querySelectorAll('[data-step]');
+  function sync(){
+    arrows[0].disabled=track.scrollLeft<=1;
+    arrows[1].disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-1;
+  }
+  arrows.forEach(arrow=>arrow.onclick=()=>{
+    if(track.children.length<2)return;
+    const step=track.children[1].offsetLeft-track.children[0].offsetLeft;
+    const page=Math.max(1,Math.round(track.clientWidth/step));
+    track.scrollBy({left:Number(arrow.dataset.step)*page*step,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  });
+  track.onscroll=sync;
+  const chosen=track.querySelector('[aria-pressed=true]');
+  track.scrollLeft=chosen.offsetLeft-track.firstElementChild.offsetLeft;
+  sync();
+  track.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    const next=e.key==='ArrowLeft'?e.target.previousElementSibling:e.target.nextElementSibling;
+    next?.focus();
+  };
+}
+window.addEventListener('resize',()=>{
+  if(screenName==='home'&&!kids) app.querySelector('.track')?.onscroll?.();
+});
 const options = (list,initial,suffix='') => list.map(n=>`<option value="${n}" ${n===initial?'selected':''}>${n}${suffix}</option>`).join('');
 function setup(){
   show('setup',`<section class="stack">
@@ -336,6 +369,7 @@ const actions={
 app.addEventListener('click',e=>{
   const el=e.target.closest('button');
   if(!el) return;
+  if(el.dataset.step) return;
   if(el.dataset.theme){
     selected=el.dataset.theme;
     app.querySelectorAll('.card').forEach(card=>{
