@@ -8,6 +8,21 @@ const question = icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4
 const arrow = icon('M4 12h16m-7-7 7 7-7 7');
 const escapeHTML = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let themes, selected, match, round, timer, screenName, storageWarning = '';
+let kids=false;
+const kidsThemes=['animais','objetos'];
+async function loadPictures(words){
+  const files=await json('imagens');
+  const pictures=new Map();
+  await Promise.all(words.map(async word=>{
+    if(!files[word]) throw Error('Imagem ausente');
+    const img=new Image();
+    img.alt='';
+    img.src='./imagens/'+files[word]+'.svg';
+    await img.decode();
+    pictures.set(word,img);
+  }));
+  return pictures;
+}
 const landscape = matchMedia('(orientation: landscape)');
 const team = () => match.teams[match.turn % match.teams.length];
 const title = () => themes.find(t => t.id === selected);
@@ -37,7 +52,7 @@ async function init(){
       const saved = JSON.parse(localStorage.getItem(key));
       if(saved?.teams?.length && themes.some(t=>t.id===saved.theme)){
         match = saved;
-        selected = saved.theme;
+        selected = saved.theme; kids=!!saved.kids;
       }
     } catch { storageWarning = 'Não foi possível recuperar o placar.'; }
     if(match?.review) review();
@@ -46,10 +61,13 @@ async function init(){
   } catch { show('error','<p>Não foi possível abrir os temas. Confira sua conexão.</p>'+button('Tentar de novo','retry')); }
 }
 function home(){
+  const visible=themes.filter(t=>!kids||kidsThemes.includes(t.id));
+  if(!visible.some(t=>t.id===selected)) selected=visible[0].id;
   show('home',`<header>${button(question+' Como jogar','help')}${button(trophy+' Placar','scores')}</header>
     <h1 class="logo">Quem <b>Sou?</b></h1>
-    <h3>Escolha um tema</h3>
-    <div class="grid">${themes.map(t=>`<button class="card" data-theme="${t.id}" style="--c:${t.color}" aria-pressed="${selected===t.id}"><span class="art" aria-hidden="true">${art[t.id]||'🎲'}</span>${escapeHTML(t.name)}<span class="tick" aria-hidden="true" ${selected===t.id?'':'hidden'}>✓</span></button>`).join('')}</div>
+    <button class="kids-switch" role="switch" aria-checked="${kids}" data-do="kids">Modo Kids <span></span></button>
+    <h3>${kids?'Escolha um tema com imagens':'Escolha um tema'}</h3>
+    <div class="grid ${kids?'kids-grid':''}">${visible.map(t=>`<button class="card" data-theme="${t.id}" style="--c:${t.color}" aria-pressed="${selected===t.id}"><span class="art" aria-hidden="true">${art[t.id]||'🎲'}</span>${escapeHTML(t.name)}<span class="tick" aria-hidden="true" ${selected===t.id?'':'hidden'}>✓</span></button>`).join('')}</div>
     ${button((match?'Continuar partida':'Jogar')+arrow,match?'continue':'setup','primary')}`);
 }
 const options = (list,initial,suffix='') => list.map(n=>`<option value="${n}" ${n===initial?'selected':''}>${n}${suffix}</option>`).join('');
@@ -68,11 +86,12 @@ function setup(){
 function create(){
   const teams = [...app.querySelectorAll('input:not([hidden])')].map(el=>({name:el.value.trim()||el.placeholder,points:0}));
   if(new Set(teams.map(t=>t.name.toLowerCase())).size!==teams.length) return alert('Escolha nomes diferentes para as equipes.');
-  match = {teams,seconds:+document.querySelector('#seconds').value,cycles:+document.querySelector('#cycles').value,turn:0,theme:selected,deck:[]};
+  match = {teams,kids,seconds:+document.querySelector('#seconds').value,cycles:+document.querySelector('#cycles').value,turn:0,theme:selected,deck:[]};
   save();
   scoreboard();
 }
 function scoreboard(){
+  if(match){selected=match.theme;kids=!!match.kids;}
   if(!match) return show('scores',`<section class="center"><h2>Placar</h2><p>Ainda não há uma partida neste navegador.</p>${button('Escolher tema','home','primary')}</section>`);
   const total = match.teams.length;
   const finished = match.turn >= total*match.cycles;
@@ -86,7 +105,7 @@ function scoreboard(){
     <small>${storageWarning||'Placar local · '+match.turn+' de '+total*match.cycles+' turnos'}</small>
     ${finished?button('Jogar novamente','rematch','primary'):`
       <h3>Vez de ${escapeHTML(team().name)}</h3>
-      ${button((art[selected]||'🎲')+' '+escapeHTML(title().name)+' · Trocar tema','home','sub')}
+      ${button((art[selected]||'🎲')+' '+escapeHTML(title().name)+(kids?' · Kids':'')+' · Trocar tema','home','sub')}
       <p>Coloque o celular na horizontal. Permita o uso dos sensores para jogar por inclinação.</p>
       ${button('Preparar turno '+arrow,'prepare','primary')}`}
     ${button(finished?'Nova partida':'Encerrar partida','reset','sub')}</section>`);
@@ -108,18 +127,19 @@ async function prepare(){
     if(match.theme!==selected) match.deck=[];
     match.theme=selected;
     save();
-    round={words,deck:match.deck.filter(w=>words.includes(w)),log:[],remaining:match.seconds*1000,armed:false,neutral:false};
+    const pictures=kids?await loadPictures(words):null;
+    round={words,pictures,deck:match.deck.filter(w=>words.includes(w)),log:[],remaining:match.seconds*1000,armed:false,neutral:false};
     if(access!=='denied') window.addEventListener('deviceorientation',orient);
     ready();
   } catch {
     exitFullscreen();
-    show('error','<section class="center"><p>Não foi possível ler as cartas deste tema. Verifique a conexão ou escolha outro tema.</p>'+button('Voltar','scores')+'</section>');
+    show('error','<section class="center"><p>Não foi possível carregar todas as cartas ou imagens. Verifique a conexão ou escolha outro tema.</p>'+button('Voltar','scores')+'</section>');
   }
 }
 function ready(){
   show('ready',`<section class="center">${landscape.matches?`
     <h2>${escapeHTML(team().name)}</h2><p>Celular na testa, tela para os colegas.</p>
-    <strong>↓ Chão = acerto &nbsp; ↑ Teto = passar</strong>
+    <strong>↓ Frente = acerto &nbsp; ↑ Trás = erro</strong>
     <small id="sensor">${round.detected?'Sensor ativo · volte ao centro entre cartas':'Você também pode usar os botões na tela.'}</small>
     ${button(round.started?'Retomar':'Começar em 3 s','start','primary')}`:
     '<span class="turn">⟳</span><h2>Gire o celular</h2><p>Deixe a tela na horizontal e desbloqueie a rotação.</p>'}
@@ -154,8 +174,8 @@ function play(){
   round.end=performance.now()+round.remaining;
   if(!round.current) draw();
   show('play',`<div class="hud"><span>${escapeHTML(team().name)}</span><b id="clock"></b>${button('Ⅱ Pausar','pause','sub')}</div>
-    <h1 class="word" aria-live="polite"></h1>
-    <div class="row">${button('↑ Passar','pass','pass')}${button('↓ Acertei','hit','good')}</div>`);
+    <div class="clue ${round.pictures?'illustrated':''}"><h1 class="word" aria-live="polite"></h1></div>
+    <div class="row">${button('↑ ✕ Errei','pass','pass')}${button('↓ ✓ Acertei','hit','good')}</div>`);
   fit();
   tick();
   timer=setInterval(tick,80);
@@ -163,9 +183,13 @@ function play(){
 function fit(){
   if(screenName!=='play') return;
   const el=app.querySelector('.word');
+  if(round.pictures){
+    const img=round.pictures.get(round.current);
+    if(el.previousElementSibling!==img) el.parentElement.replaceChildren(img,el);
+  }
   el.textContent=round.current;
   el.style.fontSize='';
-  const height=app.clientHeight-app.querySelector('.hud').offsetHeight-app.querySelector('.row').offsetHeight-70;
+  const height=el.parentElement.clientHeight;
   let size=parseFloat(getComputedStyle(el).fontSize);
   while((el.offsetHeight>height||el.scrollWidth>el.clientWidth)&&size>20){
     size-=3; el.style.fontSize=size+'px';
@@ -198,9 +222,9 @@ function orient({beta,gamma}){
     const label=document.querySelector('#sensor');
     if(label) label.textContent='Sensor ativo · volte ao centro entre cartas';
   }
-  round.neutral=Math.abs(z)<0.35;
+  round.neutral=Math.abs(z)<0.26;
   if(round.neutral) round.armed=true;
-  if(screenName==='play'&&round.armed&&Math.abs(z)>0.72) mark(z<0);
+  if(screenName==='play'&&round.armed&&Math.abs(z)>0.57) mark(z<0);
 }
 function pause(){
   if(!['count','play'].includes(screenName)) return;
@@ -236,13 +260,14 @@ function updateReview(){
   app.querySelectorAll('[data-index]').forEach((el,i)=>{
     const x=match.review[i];
     el.className=x.hit?'good':'pass';
-    el.textContent=(x.hit?'✓ Acerto · ':'↷ Passe · ')+x.word;
+    el.textContent=(x.hit?'✓ Acerto · ':'✕ Erro · ')+x.word;
   });
 }
 const actions={
+  kids:()=>{kids=!kids;home();app.querySelector('.kids-switch').focus({preventScroll:true});},
   home,setup,create,scores:scoreboard,prepare,start,pause,retry:init,
   help:()=>document.querySelector('#help').showModal(),
-  continue:()=>{if(match.theme!==selected) match.deck=[]; match.theme=selected;save();scoreboard();},
+  continue:()=>{if(match.theme!==selected) match.deck=[]; match.theme=selected;match.kids=kids;save();scoreboard();},
   hit:()=>mark(true),pass:()=>mark(false),
   cancel:()=>{if(!round.started||confirm('Descartar este turno?')){clean();scoreboard();}},
   confirm:()=>{team().points+=match.review.filter(x=>x.hit).length;delete match.review;match.turn++;save();scoreboard();},

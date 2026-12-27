@@ -70,4 +70,17 @@ h3{font-size:21px}
 .logo{font-size:42px;margin:-50px auto 23px}
 }
 @media(max-width:570px) and (orientation:landscape){.logo{margin:10px auto}}
-
+.kids-switch{margin:-6px auto 14px;display:flex;gap:14px;align-items:center;border-radius:40px;font-size:19px;background:#463986}
+.kids-switch span{border-radius:24px;background:#211947;padding:4px;width:48px}
+.kids-switch span:after{content:"";display:block;width:18px;height:18px;border-radius:50%;background:white}
+.kids-switch[aria-checked=true]{background:#66e3b7;color:var(--ink)}
+.kids-switch[aria-checked=true] span:after{margin-left:auto;background:#66e3b7}
+.kids-grid{grid-template-columns:repeat(2,1fr);max-width:600px;margin-inline:auto}
+.kids-grid .card{min-height:clamp(140px,24dvh,230px)}
+.kids-grid .art{font-size:clamp(62px,10dvh,100px)}
+.play{grid-template-rows:auto minmax(0,1fr) auto}
+.clue{height:100%;min-height:0;min-width:0;display:grid;align-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.illustrated{grid-template-columns:40% minmax(0,1fr);gap:3%;padding-inline:3%}
+.illustrated img{width:100%;height:100%;object-fit:contain;min-height:0;filter:drop-shadow(0 4px 0 #0f0c2c66)}
+.illustrated .word{font-size:min(9vw,20dvh);overflow-wrap:normal;min-width:0}
+@media(max-height:500px) and (orientation:landscape){.kids-switch{margin-top:0}}

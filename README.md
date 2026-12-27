@@ -8,7 +8,7 @@ Jogo de adivinhação em português para 2 a 4 equipes no mesmo aparelho. O site
 
 Escolha o tema, os nomes das equipes, a duração e quantos turnos cada equipe vai jogar. Permita o sensor se o navegador solicitar. Com a rotação desbloqueada, segure o aparelho na horizontal, na testa e com a tela voltada para o grupo.
 
-- Vire a tela para o chão para pontuar ou para o teto para passar. Volte ao centro entre cartas.
+- Com o celular na testa, incline a cabeça para a frente para acertar ou para trás para errar. Cada erro vale zero. Volte ao centro entre cartas.
 - Sem sensor, use os botões ou as setas ↓ e ↑.
 - Em Mímica, use apenas gestos. Nos demais temas, dê dicas sem dizer a resposta.
 - Ao fim do turno, toque nas cartas para corrigir os resultados e confirme o placar.
@@ -30,3 +30,9 @@ Use o nome do arquivo sem extensão como id. O mapa art em game.js define o emoj
 Execute `python -m http.server 8000 --bind 127.0.0.1` na raiz e abra http://localhost:8000. Para testar os sensores em um celular, use a página publicada em HTTPS. Abrir diretamente o HTML pelo sistema de arquivos pode bloquear a leitura dos JSON.
 
 GitHub Pages publica a raiz da branch main. Para atualizar, envie as alterações a essa branch. A fonte Baloo 2 acompanha o projeto sob a licença em FONT-LICENSE.txt.
+
+## Modo Kids
+
+Na tela de temas, ligue o Modo Kids para escolher Animais ou Objetos com ilustrações. Os desenhos são carregados antes da contagem. Ao adicionar palavras nesses temas, associe cada texto ao nome de um SVG local (sem extensão) em temas/imagens.json.
+
+Os SVG com nomes em códigos Unicode são gráficos originais sem alterações de [Twemoji](https://github.com/jdecked/twemoji), Twitter, Inc. e colaboradores, distribuídos sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), pacote @twemoji/svg 15.0.0. Os demais desenhos foram criados para o jogo.
