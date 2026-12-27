@@ -54,9 +54,9 @@ Passe o celular a quem vai cantarolar. Essa pessoa revela a música em segredo, 
 
 ### Áudios e privacidade
 
-Em Meus áudios, pesquise uma música e selecione um arquivo compatível que você tem autorização para usar. Para importar vários arquivos, nomeie cada um como Título.ext ou Artista - Título.ext. Só há vínculo automático para uma correspondência única. A importação em lote ignora vínculos existentes. Para remover ou substituir um arquivo, abra a música vinculada.
+Em Áudios e YouTube, pesquise uma música e selecione um arquivo compatível que você tem autorização para usar. Para importar vários arquivos, nomeie cada um como Título.ext ou Artista - Título.ext. Só há vínculo automático para uma correspondência única. A importação em lote ignora vínculos existentes. Para remover ou substituir um arquivo, abra a música vinculada.
 
-A reprodução é tentada após o resultado, inclusive por tempo esgotado. Se o navegador bloquear o início automático, toque no controle do áudio. O catálogo não traz gravações. Não há integração com serviços de streaming nem envio de arquivos.
+A reprodução é tentada após o resultado, inclusive por tempo esgotado. Se o navegador bloquear o início automático, toque no controle do áudio. O catálogo não traz gravações. Para vídeos próprios ou autorizados, cole o link do YouTube na música e salve. O ID fica no navegador. O player incorporado conecta ao YouTube na tela de resultado e só solicita reprodução automática com mais da metade do player visível. Se o vídeo não aceitar incorporação, escolha outro ou use o áudio local. Não há envio de arquivos ao servidor.
 
 O navegador guarda os arquivos no IndexedDB (redbox.cantarola) e as preferências e o histórico em localStorage (prefixo cantarola.). Limpar os dados do site também apaga os vínculos. As partidas em curso não são restauradas ao atualizar a página.
 

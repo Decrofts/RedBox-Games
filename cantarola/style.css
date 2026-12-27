@@ -69,3 +69,8 @@ dialog::backdrop{background:#100b20df}
 
 #notice:empty{display:none}
 #notice{color:var(--mint)}
+#player{display:grid;gap:9px;min-width:0}
+#player iframe{display:block;width:100%;min-height:200px;aspect-ratio:16/9;border:0;background:#100923}
+#player div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#videoError{color:#ffbfd0}
+#videoError:empty{display:none}

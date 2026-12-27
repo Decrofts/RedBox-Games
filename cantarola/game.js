@@ -16,6 +16,51 @@ function write(key,item){
 let prefs=read(settingsKey,{mode:'quick',seconds:30,cycles:3,total:2,names:['','','',''],filters:{},audio:false});
 let results=read(historyKey,[]), songs=[], options={}, game, timer, currentUrl, view;
 let db, linked=new Set(), target;
+const videoKey='cantarola.youtube.v1';
+const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id);
+const videos=Object.fromEntries(Object.entries(read(videoKey,{})).filter(([,id])=>validId(id)));
+const hasMedia=id=>linked.has(id)||!!videos[id];
+const mediaCount=()=>songs.filter(s=>hasMedia(s.id)).length;
+let observer;
+function videoId(input){
+  try{
+    const url=new URL(input.trim());
+    if(url.protocol!=='https:')return null;
+    const [kind,code]=url.pathname.slice(1).split('/');
+    let id;
+    if(url.hostname==='youtu.be')id=kind;
+    else if(['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','www.youtube-nocookie.com'].includes(url.hostname)){
+      if(kind==='watch')id=url.searchParams.get('v');
+      if(['embed','shorts','live'].includes(kind))id=code;
+    }
+    return validId(id)?id:null;
+  }catch{return null}
+}
+function openVideo(song,panel){
+  const frame=document.createElement('iframe');
+  frame.title='YouTube · '+song.nome+' — '+song.artista;
+  frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+  frame.referrerPolicy='strict-origin-when-cross-origin';
+  frame.allowFullscreen=true;
+  panel.replaceChildren(frame);
+  const note=document.createElement('small');
+  note.textContent='Se não começar, toque em ▶ no YouTube.';
+  panel.append(note);
+  const editor=document.createElement('div');
+  editor.innerHTML=button('Editar vídeo','attach','small')+(linked.has(song.id)?button('Usar áudio local','local','small'):'');
+  panel.append(editor);
+  const load=auto=>{
+    if(!frame.isConnected)return;
+    frame.src='https://www.youtube-nocookie.com/embed/'+videos[song.id]+'?playsinline=1&autoplay='+(auto?'1':'0');
+  };
+  if(!('IntersectionObserver' in window))return load(false);
+  observer=new IntersectionObserver(([entry],watcher)=>{
+    if(entry.intersectionRatio<=0.5)return;
+    watcher.disconnect();
+    load(!document.hidden&&!modal.open);
+  },{threshold:[0.51]});
+  observer.observe(frame);
+}
 function openDB(){
   return new Promise((resolve,reject)=>{
     const req=indexedDB.open('redbox.cantarola',1);
@@ -43,11 +88,12 @@ async function init(){
     songs=sets.flat().map(s=>({...s,decada:Math.floor(s.ano/10)*10+'',origem:s.pais==='Brasil'?'Nacional':'Internacional'}));
     for(const k in labels)options[k]=[...new Set(songs.map(s=>s[k]))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
     try{db=await openDB();linked=new Set(await audioStore('getAllKeys'))}catch{db=null}
-    if(!linked.size)prefs.audio=false;
+    if(!mediaCount())prefs.audio=false;
     home();
   }catch{app.innerHTML='<p>Falha ao carregar o catálogo. Verifique a conexão.</p>'+button('Tentar de novo','retry')}
 }
 function stop(){
+  observer?.disconnect();observer=null;
   clearInterval(timer);
   $('audio')?.pause();
   if(currentUrl){URL.revokeObjectURL(currentUrl);currentUrl=null}
@@ -60,7 +106,7 @@ function dialog(html){
   if(!modal.open)modal.showModal();
 }
 function filtered(){
-  return songs.filter(s=>(prefs.mode!=='kids'||s.estilo==='Infantil')&&(!prefs.audio||linked.has(s.id))&&
+  return songs.filter(s=>(prefs.mode!=='kids'||s.estilo==='Infantil')&&(!prefs.audio||hasMedia(s.id))&&
     (prefs.mode==='kids'||Object.entries(prefs.filters).every(([k,v])=>!v.length||v.includes(s[k]))));
 }
 function count(){
@@ -88,9 +134,9 @@ function home(){
     <small>Combine as categorias. Deixe uma categoria vazia para aceitar todas as opções.</small>
     ${Object.entries(labels).map(([k,label])=>`<div><strong>${label}</strong><div class="chips">${options[k].map(v=>`<button data-filter="${k}" data-value="${v}" aria-pressed="${!!prefs.filters[k]?.includes(v)}">${v}</button>`).join('')}</div></div>`).join('')}
     ${button('Limpar filtros','resetFilters','small')}${button('Aplicar','apply')}</div></details>`}
-    <div class="panel stack">${button('♫  Meus áudios · '+linked.size,'library')}
-    <label class="check"><input id="audioOnly" type="checkbox" ${prefs.audio?'checked':''} ${!linked.size?'disabled':''}>Só músicas com áudio local</label>
-    <small>${linked.size?'O áudio vinculado toca ao revelar a resposta.':'Você pode jogar sem áudio ou associar arquivos deste aparelho.'}</small></div>
+    <div class="panel stack">${button('♫  Áudios e YouTube · '+mediaCount(),'library')}
+    <label class="check"><input id="audioOnly" type="checkbox" ${prefs.audio?'checked':''} ${!mediaCount()?'disabled':''}>Só músicas com áudio ou vídeo</label>
+    <small>${mediaCount()?'A reprodução começa após a resposta, quando permitida.':'Vincule vídeos próprios ou autorizados do YouTube ou arquivos locais.'}</small></div>
     <div id="count" aria-live="polite"></div>
     <button id="begin" class="primary" data-act="begin">Começar →</button>
   </section>`);
@@ -175,10 +221,11 @@ function resultScreen(){
     ${button('Sair','quit','small')}</section>`);
   playback(s);
 }
-async function playback(song){
+async function playback(song,local=false){
   const panel=$('#player');
+  if(videos[song.id]&&!local)return openVideo(song,panel);
   if(!linked.has(song.id)){
-    panel.innerHTML=db?button('♫ Associar áudio local','attach','small'):'<small>Áudio local indisponível.</small>';
+    panel.innerHTML=button('▶ Vincular YouTube ou áudio','attach','small');
     return;
   }
   try{
@@ -186,9 +233,9 @@ async function playback(song){
     if(!panel.isConnected)return;
     if(!blob)throw Error();
     currentUrl=URL.createObjectURL(blob);
-    panel.innerHTML='<audio controls playsinline></audio><small></small>';
+    panel.innerHTML='<audio controls playsinline></audio><small></small>'+button('Editar mídia','attach','small');
     const player=panel.querySelector('audio');
-    player.onerror=()=>{panel.querySelector('small').textContent='Arquivo incompatível. Troque o áudio em Meus áudios.'};
+    player.onerror=()=>{panel.querySelector('small').textContent='Arquivo incompatível. Troque o áudio em Áudios e YouTube.'};
     player.src=currentUrl;
     try{await player.play()}catch{if(!player.error)panel.querySelector('small').textContent='Toque em reproduzir para ouvir.'}
   }catch{panel.textContent='Não foi possível abrir o áudio.'}
@@ -213,8 +260,8 @@ function score(entry){
 }
 function library(){
 
-  dialog(`<h2>Meus áudios</h2><p>Escolha uma música e associe um arquivo que você tem autorização para usar. Ele fica neste navegador.</p>
-  ${db?'':'<p>Este navegador não permite salvar áudios.</p>'}
+  dialog(`<h2>Áudios e YouTube</h2><p>Escolha uma música para vincular um vídeo autorizado do YouTube ou um arquivo local.</p>
+  ${db?'':'<p>Somente vídeos disponíveis neste navegador.</p>'}
   <button data-act="bulk" class="small" ${db?'':'disabled'}>Importar vários arquivos</button>
   <small>Use arquivos com o nome da música ou “Artista - Música”. A importação em lote mantém os áudios já vinculados.</small>
   <input type="search" id="search" placeholder="Nome, artista ou compositor" aria-label="Buscar no catálogo">
@@ -224,28 +271,53 @@ function library(){
 }
 function listSongs(){
   const q=clean($('#search').value);
-  const matches=songs.filter(s=>(!$('#linked').checked||linked.has(s.id))&&clean([s.nome,s.artista,...s.compositores].join(' ')).includes(q));
+  const matches=songs.filter(s=>(!$('#linked').checked||hasMedia(s.id))&&clean([s.nome,s.artista,...s.compositores].join(' ')).includes(q));
   $('#libCount').textContent=matches.length+' de '+songs.length+' músicas';
-  $('#list').innerHTML=matches.map(s=>`<button data-song="${s.id}" class="${linked.has(s.id)?'linked':''}">${linked.has(s.id)?'✓ ':''}${esc(s.nome)}<small>${esc(s.artista)} · ${s.ano} · ${esc(s.estilo)}</small></button>`).join('');
+  $('#list').innerHTML=matches.map(s=>`<button data-song="${s.id}" class="${hasMedia(s.id)?'linked':''}">${videos[s.id]?'▶ YouTube · ':linked.has(s.id)?'♫ ':''}${esc(s.nome)}<small>${esc(s.artista)} · ${s.ano} · ${esc(s.estilo)}</small></button>`).join('');
 }
 function choose(song){
-  if(!db)return;
   target=song;
-  if(linked.has(song.id)){
-    dialog(`<h3>${esc(song.nome)}</h3><p>${esc(song.artista)}</p>${button('Substituir arquivo','pick')}${button('Desvincular e apagar áudio','unlink','bad')}${button('Voltar à lista','library')}`);
-  }else $('#file').click();
+  const id=videos[song.id];
+  if(view==='answer'){
+    stop();
+    $('#player').replaceChildren();
+    modal.onclose=()=>{
+      modal.onclose=null;
+      if(view==='answer'&&game.song===song)playback(song);
+    };
+  }
+  dialog(`<h3>${esc(song.nome)}</h3><p>${esc(song.artista)}</p>
+    <label for="videoUrl">Link do YouTube</label>
+    <input type="url" id="videoUrl" autocomplete="off" placeholder="https://youtu.be/…" value="${id?'https://youtu.be/'+id:''}">
+    <small>Use vídeos próprios ou autorizados. O vínculo fica neste navegador. A reprodução usa internet e depende da permissão de incorporação do vídeo.</small>
+    <small id="videoError" role="alert"></small>
+    ${button('Salvar vídeo','saveVideo','primary')}
+    ${id?button('Desvincular vídeo','removeVideo','small'):''}
+    ${db?button(linked.has(song.id)?'Substituir arquivo local':'Escolher áudio local','pick'):''}
+    ${linked.has(song.id)?button('Desvincular e apagar áudio','unlink','bad'):''}
+    ${view==='home'?button('Voltar à lista','library'):''}`);
+}
+function changeVideo(remove){
+  const id=remove?null:videoId($('#videoUrl').value);
+  const error=$('#videoError');
+  if(!remove&&!id){error.textContent='Cole um link válido de vídeo do YouTube.';return}
+  const next={...videos};
+  if(remove)delete next[target.id];else next[target.id]=id;
+  if(!write(videoKey,next)){error.textContent='Não foi possível salvar o vínculo neste navegador.';return}
+  if(remove)delete videos[target.id];else videos[target.id]=id;
+  fileStatus(remove?'Vídeo desvinculado.':'Vídeo salvo para '+target.nome+'.');
 }
 function fileStatus(msg){
   if(view==='home'){
-    if(!linked.size)prefs.audio=false;
+    if(!mediaCount())prefs.audio=false;
     home();
     if(modal.open){
       const query=$('#search')?.value||'';
       library();$('#search').value=query;listSongs();$('#notice').textContent=msg;
     }
   }else if(view==='answer'){
-    if(linked.has(game.song.id))playback(game.song);
-    else alert(msg);
+    if(msg.startsWith('Não foi'))$('#videoError').textContent=msg;
+    else modal.close();
   }
 }
 async function storeFile(file,id){
@@ -296,11 +368,13 @@ $('#file').onchange=async event=>{
   }catch{fileStatus('Não foi possível salvar. Confira o formato e o espaço disponível.')}
 };
 const actions={
+ saveVideo:()=>changeVideo(false),removeVideo:()=>changeVideo(true),
+ local:()=>{stop();$('#player').replaceChildren();playback(game.song,true)},
  bulk:()=>$('#batch').click(),retry:init,home,close:()=>modal.close(),library,
  help:()=>dialog(`<h2>Como jogar</h2><p>1. Escolha o modo e o tempo. Use os filtros para montar sua seleção.</p>
  <p>2. Passe o celular para uma pessoa. Só ela vê a música e pode trocar antes de começar.</p>
  <p>3. Inicie o tempo e cantarole sem usar palavras. A turma tenta acertar o título.</p>
- <p>4. Marque o resultado. Se houver áudio cadastrado no aparelho, ele toca ao final da tentativa.</p>
+ <p>4. Marque o resultado. O vídeo do YouTube ou áudio vinculado aparece após acerto, erro ou fim do tempo. Se houver ambos, o vídeo tem preferência.</p>
  <p>Em Equipes, cada acerto vale um ponto e cada equipe tem uma música por rodada. São até três trocas por turno, se houver músicas suficientes. Rápido e Kids não têm placar.</p>
  <small>O ano indica um lançamento de referência. Os créditos de composição podem ser parciais. O catálogo não inclui gravações.</small>`),
  history:()=>show('history',`<section class="stack">${button('‹ Início','home')}<h2>Histórico</h2><small>Partidas em equipe deste navegador</small>${results.length?results.map(score).join('')+button('Limpar histórico','clear'):'<p>Nenhuma partida concluída.</p>'}</section>`),
