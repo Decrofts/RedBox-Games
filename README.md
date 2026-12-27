@@ -1,6 +1,12 @@
-# Quem Sou?
+# RedBox Games
 
-[Jogar no celular](https://decrofts.github.io/QuemSou/)
+[Abrir RedBox Games](https://decrofts.github.io/RedBox-Games/)
+
+A página inicial fica em index.html e usa redbox.css. Para adicionar outro jogo, crie uma pasta própria com index.html, inclua um link na seção games da página inicial e reserve chaves de armazenamento específicas para ele.
+
+## [Quem Sou?](https://decrofts.github.io/RedBox-Games/quem-sou/)
+
+O jogo e seus temas ficam em quem-sou/. As chaves de armazenamento anteriores foram preservadas.
 
 Jogo de adivinhação em português para 2 a 4 equipes no mesmo aparelho. O site é estático e não precisa de cadastro, servidor de aplicação ou banco pago.
 

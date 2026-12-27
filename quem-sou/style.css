@@ -1,4 +1,4 @@
-@font-face{font-family:Baloo;src:url(baloo.woff2);font-weight:800;font-display:swap}
+@font-face{font-family:Baloo;src:url(../baloo.woff2);font-weight:800;font-display:swap}
 :root{color-scheme:dark;--ink:#211947;--sun:#ffdb4a;--panel:#383061}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle,#ffffff0c 1.5px,transparent 1.7px) 0 0/24px 24px,radial-gradient(ellipse at top,#392875,transparent 75%),#19163d;color:white;font:600 16px/1.4 system-ui,sans-serif;min-height:100dvh}
@@ -67,7 +67,7 @@ h3{font-size:21px}
 @media(max-height:500px) and (orientation:landscape){
 .center{gap:9px}.turn{font-size:40px}.play{padding-block:8px 14px}
 .grid{gap:13px}.card{min-height:100px;font-size:19px}.art{font-size:42px}
-.logo{font-size:42px;margin:-50px auto 23px}
+.logo{font-size:42px;margin:0 auto 12px}
 }
 @media(max-width:570px) and (orientation:landscape){.logo{margin:10px auto}}
 .kids-switch{margin:-6px auto 14px;display:flex;gap:14px;align-items:center;border-radius:40px;font-size:19px;background:#463986}
@@ -106,3 +106,7 @@ h3{font-size:21px}
 .result strong,.stack h2{overflow-wrap:anywhere;min-width:0}
 .result span{white-space:nowrap;font-size:15px}
 
+.back{display:inline-flex;align-items:center;justify-content:center;min-height:46px;min-width:44px;text-decoration:none;color:#e4deff}
+.back img{width:42px}
+.back.full{margin-top:15px}
+@media(max-width:360px){header{gap:4px}header button{padding-inline:7px;gap:4px;font-size:14px}}

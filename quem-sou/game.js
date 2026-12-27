@@ -6,6 +6,7 @@ let results = [], lastGame;
 const finished = () => match.turn >= match.teams.length * match.cycles;
 const art = {animais:'🦁',comidas:'🍕',filmes:'🍿',esportes:'⚽',profissoes:'👨‍🚀',lugares:'🌎',objetos:'⏰',acoes:'🎭'};
 const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+const backLink = '<a class="back" href="../" aria-label="Voltar para RedBox Games" title="RedBox Games"><img src="../redbox.svg" alt=""></a>';
 const trophy = icon('M6 4h12v5a6 6 0 0 1-12 0z M6 6H2q0 6 5 6 M18 6h4q0 6-5 6 M12 15v5 M7 21h10');
 const question = icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 .5-1 2 M12 17v.1');
 const arrow = icon('M4 12h16m-7-7 7 7-7 7');
@@ -35,6 +36,9 @@ function show(name,html){
   screenName = name;
   app.className = name === 'play' ? 'play' : '';
   app.innerHTML = html;
+  if(['between','done','review','error'].includes(name)){
+    app.insertAdjacentHTML('beforeend','<a class="back full" href="../">‹ RedBox Games</a>');
+  }
   window.scrollTo(0,0);
 }
 function save(){
@@ -72,7 +76,7 @@ async function init(){
 function home(){
   const visible=themes.filter(t=>!kids||kidsThemes.includes(t.id));
   if(!visible.some(t=>t.id===selected)) selected=visible[0].id;
-  show('home',`<header>${button(question+' Como jogar','help')}${button(trophy+' Histórico','history')}</header>
+  show('home',`<header>${backLink}${button(question+' Como jogar','help')}${button(trophy+' Histórico','history')}</header>
     <h1 class="logo">Quem <b>Sou?</b></h1>
     <div class="modes" role="group" aria-label="Modo de jogo">
       <button data-do="teams" aria-pressed="${!quick}">Equipe</button>
